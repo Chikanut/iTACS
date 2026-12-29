@@ -30,6 +30,7 @@ void main() {
       text,
       contains('на період з «28» грудня 2026 року по «02» січня 2027 року'),
     );
+    expect(text, contains('|назва з поля|'));
     expect(text, contains('09:00-10:30'));
     expect(text, contains('Т1. A &lt; B &amp; C'));
     expect(text.indexOf('Т1.'), lessThan(text.indexOf('Т2.')));
@@ -46,6 +47,17 @@ void main() {
     expect(xml, contains('на період з «04» січня по «10» січня 2027 року'));
     // 2 рядки шапки + 6 порожніх днів + неділя з одним заняттям.
     expect('<w:tr>'.allMatches(xml), hasLength(9));
+  });
+
+  test('раніше збережені дані отримують типову назву', () {
+    final old = _signatories.toMap()..remove('scheduleOwner');
+    final restored = WeeklyScheduleSignatories.fromMap(old);
+
+    expect(
+      restored.scheduleOwner,
+      WeeklyScheduleSignatories.defaultScheduleOwner,
+    );
+    expect(restored.headName, _signatories.headName);
   });
 
   test('два заняття на день займають рівно два рядки', () {
@@ -99,6 +111,7 @@ void main() {
 }
 
 const _signatories = WeeklyScheduleSignatories(
+  scheduleOwner: 'назва з поля',
   approverPosition: 'Посада керівника\nдругий рядок',
   approverRank: 'звання',
   approverName: 'Ім’я ПРІЗВИЩЕ',

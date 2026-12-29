@@ -18,7 +18,7 @@ class AppStatusColors {
 }
 
 class AppTheme {
-  static const String appVersion = '2.5.2';
+  static const String appVersion = '2.5.3';
 
   // Додатковий акцентний синій колір
   static const Color accentBlue = Color(

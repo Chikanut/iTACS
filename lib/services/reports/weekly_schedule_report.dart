@@ -14,13 +14,17 @@ import '../../pages/calendar_page/calendar_utils.dart';
 import '../dashboard_service.dart';
 import 'base_report.dart';
 
-/// Посадовці, які затверджують і підписують розклад.
+/// Дані бланка: чий це розклад, хто його затверджує й підписує.
 ///
 /// Зберігаються в `groups/{groupId}`, а не в коді чи бланку: репозиторій і
 /// веб-збірка публічні.
 class WeeklyScheduleSignatories {
   static const _field = 'weeklyScheduleSignatories';
+  static const defaultScheduleOwner =
+      'циклової комісії психологічної підготовки';
 
+  /// Назва в родовому відмінку, друкується під «РОЗКЛАД ЗАНЯТЬ».
+  final String scheduleOwner;
   final String approverPosition;
   final String approverRank;
   final String approverName;
@@ -29,6 +33,7 @@ class WeeklyScheduleSignatories {
   final String headName;
 
   const WeeklyScheduleSignatories({
+    this.scheduleOwner = defaultScheduleOwner,
     required this.approverPosition,
     required this.approverRank,
     required this.approverName,
@@ -39,7 +44,12 @@ class WeeklyScheduleSignatories {
 
   factory WeeklyScheduleSignatories.fromMap(Map<String, dynamic> map) {
     String read(String key) => (map[key] ?? '').toString();
+    final scheduleOwner = read('scheduleOwner');
     return WeeklyScheduleSignatories(
+      // Дані, збережені до появи поля, його не містять.
+      scheduleOwner: scheduleOwner.isEmpty
+          ? defaultScheduleOwner
+          : scheduleOwner,
       approverPosition: read('approverPosition'),
       approverRank: read('approverRank'),
       approverName: read('approverName'),
@@ -50,6 +60,7 @@ class WeeklyScheduleSignatories {
   }
 
   Map<String, String> toMap() => {
+    'scheduleOwner': scheduleOwner,
     'approverPosition': approverPosition,
     'approverRank': approverRank,
     'approverName': approverName,

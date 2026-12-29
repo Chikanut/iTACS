@@ -27,6 +27,7 @@ class WeeklyScheduleDialog extends StatefulWidget {
 
 class _WeeklyScheduleDialogState extends State<WeeklyScheduleDialog> {
   static const _labels = {
+    'scheduleOwner': 'Розклад занять (кого? чого?)',
     'approverPosition': 'Затверджує: посада',
     'approverRank': 'Затверджує: звання',
     'approverName': 'Затверджує: ім’я та ПРІЗВИЩЕ',
@@ -37,7 +38,8 @@ class _WeeklyScheduleDialogState extends State<WeeklyScheduleDialog> {
 
   final _formKey = GlobalKey<FormState>();
   late final Map<String, String> _saved =
-      widget.signatories?.toMap() ?? const {};
+      widget.signatories?.toMap() ??
+      const {'scheduleOwner': WeeklyScheduleSignatories.defaultScheduleOwner};
   late final Map<String, TextEditingController> _controllers = {
     for (final key in _labels.keys)
       key: TextEditingController(text: _saved[key] ?? ''),
@@ -146,7 +148,7 @@ class _WeeklyScheduleDialogState extends State<WeeklyScheduleDialog> {
                 const SizedBox(height: 12),
                 if (widget.canEditSignatories)
                   ExpansionTile(
-                    title: const Text('Посадовці для підпису'),
+                    title: const Text('Назва та посадовці'),
                     subtitle: const Text('Зберігаються для всієї групи'),
                     initiallyExpanded: widget.signatories == null,
                     maintainState: true,
@@ -157,7 +159,11 @@ class _WeeklyScheduleDialogState extends State<WeeklyScheduleDialog> {
                           padding: const EdgeInsets.symmetric(vertical: 6),
                           child: TextFormField(
                             controller: _controllers[entry.key],
-                            maxLines: entry.key.endsWith('Position') ? null : 1,
+                            maxLines:
+                                entry.key.endsWith('Position') ||
+                                    entry.key == 'scheduleOwner'
+                                ? null
+                                : 1,
                             decoration: InputDecoration(
                               labelText: entry.value,
                               border: const OutlineInputBorder(),
