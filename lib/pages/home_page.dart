@@ -12,7 +12,10 @@ import '../pages/calendar_page/calendar_utils.dart';
 import '../pages/calendar_page/widgets/lesson_details_dialog.dart';
 import '../models/report_template_model.dart';
 import '../services/report_templates_service.dart';
+import '../services/reports/base_report.dart';
 import '../services/reports/quick_report_dialog.dart';
+import '../services/reports/weekly_schedule_dialog.dart';
+import '../services/reports/weekly_schedule_report.dart';
 import '../models/instructor_absence.dart';
 import '../models/group_notification.dart';
 import '../widgets/absence_request_dialog.dart';
@@ -974,6 +977,14 @@ class _ReportsCardState extends State<_ReportsCard> {
               ],
             ),
             const SizedBox(height: 12),
+            _ReportButton(
+              label: 'Розклад занять на тиждень',
+              icon: Icons.calendar_view_week,
+              onPressed: isReadOnlyOffline
+                  ? null
+                  : () => _generateWeeklySchedule(context),
+            ),
+            const SizedBox(height: 12),
             if (isReadOnlyOffline) ...[
               Container(
                 padding: const EdgeInsets.all(12),
@@ -1022,6 +1033,67 @@ class _ReportsCardState extends State<_ReportsCard> {
             ],
           ],
         ),
+      ),
+    );
+  }
+
+  Future<void> _generateWeeklySchedule(BuildContext context) async {
+    final groupId = Globals.profileManager.currentGroupId;
+    if (groupId == null) return;
+
+    final WeeklyScheduleSignatories? signatories;
+    try {
+      signatories = await WeeklyScheduleSignatories.load(groupId);
+    } catch (e) {
+      Globals.errorNotificationManager.showError(
+        'Не вдалося завантажити дані для розкладу: $e',
+      );
+      return;
+    }
+    if (!context.mounted) return;
+
+    await showDialog<void>(
+      context: context,
+      builder: (_) => WeeklyScheduleDialog(
+        groupId: groupId,
+        canEditSignatories: Globals.profileManager.isCurrentGroupEditor,
+        signatories: signatories,
+        onGenerate: (weekStart, signatories) async {
+          final weekEnd = CalendarUtils.getEndOfWeek(weekStart);
+          final navigator = Navigator.of(context, rootNavigator: true);
+          showDialog<void>(
+            context: context,
+            barrierDismissible: false,
+            builder: (_) => const Center(child: CircularProgressIndicator()),
+          );
+          try {
+            final bytes = await Globals.reportsService.generateReport(
+              reportId: WeeklyScheduleReport.reportId,
+              format: ReportFormat.docx,
+              startDate: weekStart,
+              endDate: weekEnd,
+              parameters: {'signatories': signatories},
+            );
+            await Globals.fileManager.shareFileByData(
+              Globals.reportsService.getReportFileName(
+                reportId: WeeklyScheduleReport.reportId,
+                format: ReportFormat.docx,
+                startDate: weekStart,
+                endDate: weekEnd,
+              ),
+              bytes,
+            );
+            Globals.errorNotificationManager.showSuccess(
+              'Розклад занять згенеровано',
+            );
+          } catch (e) {
+            Globals.errorNotificationManager.showError(
+              'Помилка генерації розкладу: $e',
+            );
+          } finally {
+            navigator.pop();
+          }
+        },
       ),
     );
   }

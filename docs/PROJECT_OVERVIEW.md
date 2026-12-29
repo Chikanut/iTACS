@@ -31,6 +31,7 @@
 - `MaterialsService` і `ToolsService` будують hybrid-каталог: Drive є джерелом істини для доступу, Firestore доповнює елементи UI-полями.
 - `FileManager` відповідає за Drive metadata, кешування, download/open/share і працює поверх прямого Google Drive API.
 - `ReportsService` і `lib/services/reports/` генерують Excel-звіти.
+- `WeeklyScheduleReport` заповнює бланк `assets/report_templates/weekly_schedule.docx` заняттями тижня. Посадовці для підпису зберігаються в `groups/{groupId}.weeklyScheduleSignatories`; не додавати їх у бланк чи код, бо репозиторій публічний.
 
 ## Зберігання стану
 

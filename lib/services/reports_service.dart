@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'reports/base_report.dart';
 import 'reports/lessons_list_report.dart';
 import 'reports/calendar_grid_report.dart';
+import 'reports/weekly_schedule_report.dart';
 // import 'reports/instructor_stats_report.dart';
 // import 'reports/monthly_calendar_report.dart';
 // import 'reports/attendance_report.dart';
@@ -31,7 +32,7 @@ class ReportsService {
         CalendarGridReport(),
         // InstructorStatsReport(),
         // MonthlyCalendarReport(),
-        // WeeklyScheduleReport(),
+        WeeklyScheduleReport(),
         // AttendanceReport(),
       ]);
 
