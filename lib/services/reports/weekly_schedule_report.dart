@@ -77,6 +77,9 @@ class WeeklyScheduleReport extends BaseReport {
   static const templateAsset = 'assets/report_templates/weekly_schedule.docx';
   static const _documentPath = 'word/document.xml';
   static const _minRowsPerDay = 3;
+  static const _rowHeight = '<w:trHeight w:val="505"/>';
+  // Щоб у єдиному рядку порожнього дня вмістилися вертикальні назва й дата.
+  static const _emptyDayRowHeight = '<w:trHeight w:val="1200"/>';
   static const _weekdays = [
     'Понеділок',
     'Вівторок',
@@ -200,21 +203,22 @@ class WeeklyScheduleReport extends BaseReport {
     final table = StringBuffer();
     for (final day in days) {
       final dayLessons = lessonsOn(day);
+      if (dayLessons.isEmpty) {
+        table.write(
+          _fillRow(
+            firstRow[0]!.replaceFirst(_rowHeight, _emptyDayRowHeight),
+            day,
+            null,
+          ),
+        );
+        continue;
+      }
       final rowCount = dayLessons.length > _minRowsPerDay
           ? dayLessons.length
           : _minRowsPerDay;
       for (var i = 0; i < rowCount; i++) {
         final lesson = i < dayLessons.length ? dayLessons[i] : null;
-        table.write(
-          _fillTokens((i == 0 ? firstRow : nextRow)[0]!, {
-            'weekday': _weekdays[day.weekday - 1],
-            'date': DateFormat('dd.MM.yyyy').format(day),
-            'time': lesson?.timeString ?? '',
-            'unit': lesson?.unit ?? '',
-            'topic': lesson == null ? '' : _topic(lesson),
-            'place': lesson?.location ?? '',
-          }),
-        );
+        table.write(_fillRow((i == 0 ? firstRow : nextRow)[0]!, day, lesson));
       }
     }
 
@@ -227,6 +231,16 @@ class WeeklyScheduleReport extends BaseReport {
         table.toString() +
         _fillTokens(xml.substring(nextRow.end), values);
   }
+
+  static String _fillRow(String row, DateTime day, LessonModel? lesson) =>
+      _fillTokens(row, {
+        'weekday': _weekdays[day.weekday - 1],
+        'date': DateFormat('dd.MM.yyyy').format(day),
+        'time': lesson?.timeString ?? '',
+        'unit': lesson?.unit ?? '',
+        'topic': lesson == null ? '' : _topic(lesson),
+        'place': lesson?.location ?? '',
+      });
 
   static String _topic(LessonModel lesson) => [
     lesson.title.trim(),

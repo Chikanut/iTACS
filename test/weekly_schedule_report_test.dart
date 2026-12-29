@@ -23,8 +23,9 @@ void main() {
     ]);
     final text = xml.replaceAll(RegExp('<[^>]+>'), '|');
 
-    // 2 рядки шапки + 4 заняття понеділка + 5 днів по 3 рядки.
-    expect('<w:tr>'.allMatches(xml), hasLength(21));
+    // 2 рядки шапки + 4 заняття понеділка + 5 порожніх днів по рядку.
+    expect('<w:tr>'.allMatches(xml), hasLength(11));
+    expect('<w:trHeight w:val="1200"/>'.allMatches(xml), hasLength(5));
     expect(
       text,
       contains('на період з «28» грудня 2026 року по «02» січня 2027 року'),
@@ -43,7 +44,7 @@ void main() {
 
     expect(xml, contains('Неділя'));
     expect(xml, contains('на період з «04» січня по «10» січня 2027 року'));
-    expect('<w:tr>'.allMatches(xml), hasLength(23));
+    expect('<w:tr>'.allMatches(xml), hasLength(11));
   });
 
   testWidgets('діалог передає понеділок вибраного тижня', (tester) async {
