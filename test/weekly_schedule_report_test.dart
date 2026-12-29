@@ -44,7 +44,18 @@ void main() {
 
     expect(xml, contains('Неділя'));
     expect(xml, contains('на період з «04» січня по «10» січня 2027 року'));
-    expect('<w:tr>'.allMatches(xml), hasLength(11));
+    // 2 рядки шапки + 6 порожніх днів + неділя з одним заняттям.
+    expect('<w:tr>'.allMatches(xml), hasLength(9));
+  });
+
+  test('два заняття на день займають рівно два рядки', () {
+    final xml = _build([
+      _lesson(DateTime(2027, 1, 4, 9), title: 'Т1'),
+      _lesson(DateTime(2027, 1, 4, 11), title: 'Т2'),
+    ]);
+
+    expect('<w:tr>'.allMatches(xml), hasLength(9));
+    expect('<w:trHeight w:val="600"/>'.allMatches(xml), hasLength(2));
   });
 
   testWidgets('діалог передає понеділок вибраного тижня', (tester) async {

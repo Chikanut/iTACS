@@ -30,9 +30,9 @@ class _WeeklyScheduleDialogState extends State<WeeklyScheduleDialog> {
     'approverPosition': 'Затверджує: посада',
     'approverRank': 'Затверджує: звання',
     'approverName': 'Затверджує: ім’я та ПРІЗВИЩЕ',
-    'headPosition': 'Підписує: посада',
-    'headRank': 'Підписує: звання',
-    'headName': 'Підписує: ім’я та ПРІЗВИЩЕ',
+    'headPosition': 'Підписує: посада (верхній рядок)',
+    'headRank': 'Підписує: звання (ліворуч)',
+    'headName': 'Підписує: ім’я та ПРІЗВИЩЕ (праворуч)',
   };
 
   final _formKey = GlobalKey<FormState>();
