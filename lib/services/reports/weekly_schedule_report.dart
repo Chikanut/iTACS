@@ -246,10 +246,23 @@ class WeeklyScheduleReport extends BaseReport {
         'place': lesson?.location ?? '',
       });
 
-  static String _topic(LessonModel lesson) => [
-    lesson.title.trim(),
-    lesson.description.trim(),
-  ].where((part) => part.isNotEmpty).join('. ');
+  /// Позначки на початку тексту: «Т1», «Т3 НТ4», «Т1, Т2 -» (Т буває латинська).
+  static final _topicCodes = RegExp(
+    r'^(?:[НH]?[ТT]\s?\d+(?:\.\d+)*(?![\p{L}\d])[\s.,:;/+–—-]*)+',
+    unicode: true,
+  );
+
+  /// Якщо назва заняття починається з позначки, тема записана в описі.
+  static String _topic(LessonModel lesson) {
+    final title = lesson.title.trim();
+    final plainTitle = title.replaceFirst(_topicCodes, '');
+    final description = lesson.description.trim().replaceFirst(_topicCodes, '');
+    if (plainTitle != title && description.isNotEmpty) return description;
+    return [
+      plainTitle,
+      description,
+    ].where((part) => part.isNotEmpty).join('. ');
+  }
 
   static String _period(DateTime start, DateTime end) {
     // Окремий 'MMMM' дав би називний відмінок («січень» замість «січня»).

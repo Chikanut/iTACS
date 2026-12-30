@@ -18,7 +18,7 @@ void main() {
       _lesson(DateTime(2026, 12, 28, 13), title: 'Т2', description: 'Друга'),
       _lesson(DateTime(2026, 12, 28, 9), title: 'Т1', description: 'A < B & C'),
       _lesson(DateTime(2026, 12, 28, 15), title: 'Т3'),
-      _lesson(DateTime(2026, 12, 28, 17), title: 'Т4\n{{place}}'),
+      _lesson(DateTime(2026, 12, 28, 17), title: 'Збір\n{{place}}'),
       _lesson(DateTime(2026, 12, 29, 9), title: 'Зняте', status: 'cancelled'),
     ]);
     final text = xml.replaceAll(RegExp('<[^>]+>'), '|');
@@ -32,12 +32,36 @@ void main() {
     );
     expect(text, contains('|назва з поля|'));
     expect(text, contains('09:00-10:30'));
-    expect(text, contains('Т1. A &lt; B &amp; C'));
-    expect(text.indexOf('Т1.'), lessThan(text.indexOf('Т2.')));
+    expect(text, contains('|A &lt; B &amp; C|'));
+    expect(text.indexOf('A &lt; B'), lessThan(text.indexOf('Друга')));
     expect(text, contains('{{place}}')); // текст заняття не є токеном
     expect(text, isNot(contains('Зняте')));
     expect(text, isNot(contains('Неділя')));
     expect(RegExp(r'\{\{\w+\}\}').allMatches(xml), hasLength(1));
+  });
+
+  test('у темі немає позначок Т1, Т2', () {
+    const cases = {
+      ('Т1', 'Саморегуляція'): 'Саморегуляція',
+      ('T2', 'Полон'): 'Полон', // латинська T
+      ('Т3 НТ4', 'Антидрон'): 'Антидрон',
+      ('Т1 VR', 'Перший бій'): 'Перший бій',
+      ('Т4 - Артобстріл', ''): 'Артобстріл',
+      ('Т5', 'Т5. Смуга'): 'Смуга',
+      ('Стройова підготовка', 'Повороти'): 'Стройова підготовка. Повороти',
+      ('Танк Т72', ''): 'Танк Т72',
+    };
+    cases.forEach((lesson, topic) {
+      final (title, description) = lesson;
+      final xml = _build([
+        _lesson(
+          DateTime(2027, 1, 4, 9),
+          title: title,
+          description: description,
+        ),
+      ]);
+      expect(xml.replaceAll(RegExp('<[^>]+>'), '|'), contains('|$topic|'));
+    });
   });
 
   test('додає неділю, якщо в ній є заняття', () {
