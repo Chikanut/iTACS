@@ -2,7 +2,7 @@
 
 ## Контекст проєкту
 
-- Це Flutter-проєкт `iTACS` для внутрішнього використання навчальними групами GSPP.
+- Це Flutter-проєкт `iTACS` для внутрішнього використання навчальними групами ЦКПП.
 - Точка входу: `lib/main.dart`.
 - Session/bootstrap flow: `lib/pages/auth_gate.dart` -> `lib/services/app_session_controller.dart`.
 - Google sign-in, silent restore та access tokens живуть у `lib/services/auth_service.dart`.

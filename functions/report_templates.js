@@ -1825,7 +1825,7 @@ async function buildCalendarGridWorkbookBuffer({
     {text: asString(options.title) || "ВІДОМІСТЬ", bold: true},
     {
       text: asString(options.subtitle) ||
-        `проведення занять${groupName ? ` групою ${groupName}` : ""}`,
+        `проведення занять${groupName ? ` ${groupName}` : ""}`,
       bold: false,
     },
     {

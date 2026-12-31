@@ -339,16 +339,14 @@ class ProfileManager {
 
       // Перевіряємо чи збережена група ще доступна
       if (_currentGroup != null && allGroups.containsKey(_currentGroup!.id)) {
-        // Оновлюємо роль з актуальних даних
+        // Оновлюємо роль і назву з актуальних даних
         final roles = _profile.rolesPerGroup;
         final updatedRole = roles[_currentGroup!.id];
+        final updatedName = allGroups[_currentGroup!.id]!;
 
-        if (updatedRole != _currentGroup!.role) {
-          await setCurrentGroup(
-            _currentGroup!.id,
-            _currentGroup!.name,
-            updatedRole,
-          );
+        if (updatedRole != _currentGroup!.role ||
+            updatedName != _currentGroup!.name) {
+          await setCurrentGroup(_currentGroup!.id, updatedName, updatedRole);
         }
         return;
       }

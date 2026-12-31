@@ -5,7 +5,7 @@
     "display": "standalone",
     "background_color": "#0F172A",
     "theme_color": "#1E3A8A",
-    "description": "Внутрішня платформа GSPP для розкладу, календаря занять, матеріалів і координації навчальних груп.",
+    "description": "Внутрішня платформа ЦКПП для розкладу, календаря занять, матеріалів і координації навчальних груп.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

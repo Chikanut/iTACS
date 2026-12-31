@@ -2,7 +2,7 @@
 
 ## Product
 
-iTACS is an internal operational Flutter app for GSPP training groups. It is used by instructors, group members, editors and admins to manage lessons, schedules, group notifications, absence requests, tools, reports and training support workflows.
+iTACS is an internal operational Flutter app for ЦКПП training groups. It is used by instructors, group members, editors and admins to manage lessons, schedules, group notifications, absence requests, tools, reports and training support workflows.
 
 The redesign must preserve all current functionality while making the UI more coherent, dense, responsive and easy to scan.
 
