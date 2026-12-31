@@ -19,6 +19,15 @@ try {
     }
     return attrs;
   };
+
+  // Excel takes the note size from x:Anchor and ignores the style above.
+  const VmlAnchorXform = require("exceljs/lib/xlsx/xform/comment/vml-anchor-xform");
+  const _origRender = VmlAnchorXform.prototype.render;
+  VmlAnchorXform.prototype.render = function(xmlStream, model) {
+    const anchor = model && model.note && model.note._anchor;
+    if (!anchor) return _origRender.call(this, xmlStream, model);
+    xmlStream.leafNode("x:Anchor", null, anchor);
+  };
 } catch (_) { /* ignore if ExcelJS internals change */ }
 
 const TEMPLATE_STATUS = {
@@ -1878,7 +1887,7 @@ async function buildCalendarGridWorkbookBuffer({
     texts: [{text: CALENDAR_EDUCATION_NOTE}],
     margins: {insetmode: "auto"},
     _width: "300pt",
-    _height: "140pt",
+    _height: "210pt",
   };
 
   if (days.length > 0) {
@@ -2004,6 +2013,8 @@ async function buildCalendarGridWorkbookBuffer({
   ws.getColumn(countCol).width = 11.86;
   ws.getColumn(spareCol).width = 8.86;
 
+  setNoteAnchors(ws);
+
   // ── Друк ──
   ws.pageSetup = {
     orientation: "landscape",
@@ -2025,6 +2036,33 @@ async function buildCalendarGridWorkbookBuffer({
   ws.views = [{style: "pageBreakPreview", zoomScale: 88, zoomScaleNormal: 88}];
 
   return workbook.xlsx.writeBuffer();
+}
+
+// Прив'язує примітки до стількох колонок і рядків, скільки займає їхній розмір.
+// Викликати після того, як задано ширину колонок і висоту рядків.
+function setNoteAnchors(ws) {
+  // Розміри Excel за замовчуванням: колонка 9.14, рядок 15pt.
+  const colPx = (col) => Math.floor((ws.getColumn(col).width || 9.14) * 7 + 0.5);
+  const rowPx = (row) => Math.round((ws.getRow(row).height || 15) * 4 / 3);
+  const ptToPx = (pt) => Math.round(parseFloat(pt) * 4 / 3);
+  // Повертає [індекс від 0, зсув у пікселях] для кінця відрізка.
+  const walk = (index, px, sizeOf) => {
+    while (px >= sizeOf(index)) px -= sizeOf(index++);
+    return [index - 1, px];
+  };
+
+  const cells = [];
+  ws.eachRow((row) => row.eachCell((cell) => {
+    if (cell.note && cell.note._width) cells.push(cell);
+  }));
+  for (const cell of cells) {
+    const left = cell.col + 1;
+    const top = Math.max(cell.row - 1, 1);
+    const [right, rightPx] = walk(left, 6 + ptToPx(cell.note._width), colPx);
+    const [bottom, bottomPx] = walk(top, 4 + ptToPx(cell.note._height), rowPx);
+    cell.note._anchor =
+      [left - 1, 6, top - 1, 4, right, rightPx, bottom, bottomPx].join(", ");
+  }
 }
 
 // Returns {text, _width, _height} for use as cell.note object, or null.

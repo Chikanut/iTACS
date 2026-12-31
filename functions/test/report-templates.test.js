@@ -210,3 +210,33 @@ test("membersOnly drops invited instructors from report rows", () => {
       ["a:Учасник Групи", "c:Учасник Групи"],
   );
 });
+
+test("calendar grid notes keep their size over narrow day columns", async () => {
+  const start = new Date(2026, 11, 1, 9);
+  const lesson = {
+    unit: "ЦПСС", title: "Т5",
+    description: "Формування та зміцнення психологічної стійкості особового складу " +
+      "під час подолання навчально-тренувального комплексу доповненої реальності",
+    startTime: start, endTime: new Date(start.getTime() + 320 * 60000),
+  };
+  const days = Array.from({length: 31}, (_, i) => ({
+    dayKey: `d${i}`, headerLabel: `${i + 1}`, isSunday: false,
+  }));
+  const buffer = await reportTemplates.__test.buildCalendarGridWorkbookBuffer({
+    groupName: "", templateName: "Тест", startDate: start, endDate: start, days,
+    groups: [{
+      fullName: "Тест", totalLessons: 4, absenceMap: new Map(),
+      dayMap: new Map([["d0", [lesson]], ["d5", [lesson, lesson]], ["d30", [lesson]]]),
+    }],
+    config: {calendarNoteFields: ["lesson.unit", "lesson.title", "lesson.description"]},
+  });
+
+  const zip = await require("jszip").loadAsync(buffer);
+  const vml = await zip.file("xl/drawings/vmlDrawing1.vml").async("string");
+  const anchors = [...vml.matchAll(/<x:Anchor>([^<]+)</g)]
+      .map((match) => match[1].split(", ").map(Number));
+  assert.equal(anchors.length, 4);
+  // Перший день: 200pt = 267px, колонки днів по 26px.
+  const [left, leftPx, , , right, rightPx] = anchors[1];
+  assert.equal((right - left) * 26 + rightPx - leftPx, 267);
+});
